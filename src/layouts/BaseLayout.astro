@@ -1,0 +1,179 @@
+---
+import '~/styles/globals.css'
+
+import type { Lang } from '~/i18n/translations'
+import { getTranslations } from '~/i18n/utils'
+import { buildSoftwareApplicationSchema, type JsonLd } from '~/utils/seo'
+import { SITE_URL } from '~/utils/site'
+import { resolveFaviconAssetBase } from '../../../scripts/favicon-env.mjs'
+
+interface MetaTag {
+  name?: string
+  property?: string
+  content: string
+}
+
+interface Props {
+  lang: Lang
+  title?: string
+  description?: string
+  canonicalPath?: string
+  alternatePath?: string
+  image?: string
+  imageAlt?: string
+  keywords?: string
+  ogType?: string
+  siteName?: string
+  robots?: string
+  extraMetaTags?: MetaTag[]
+  structuredData?: JsonLd[] | JsonLd
+  noScroll?: boolean
+}
+
+const {
+  lang,
+  title,
+  description,
+  canonicalPath,
+  alternatePath,
+  image,
+  imageAlt,
+  keywords,
+  ogType,
+  siteName,
+  robots,
+  extraMetaTags = [],
+  structuredData,
+  noScroll,
+} = Astro.props
+const t = getTranslations(lang)
+
+const baseUrl = SITE_URL
+const pageTitle = title || t.meta.title
+const pageDescription = description || t.meta.description
+const pageKeywords = keywords || t.meta.keywords
+const canonicalUrl = canonicalPath
+  ? `${baseUrl}${canonicalPath}`
+  : lang === 'en'
+    ? `${baseUrl}/en/`
+    : `${baseUrl}/`
+
+const esPath =
+  lang === 'es' ? canonicalUrl : alternatePath ? `${baseUrl}${alternatePath}` : `${baseUrl}/`
+const enPath =
+  lang === 'en' ? canonicalUrl : alternatePath ? `${baseUrl}${alternatePath}` : `${baseUrl}/en/`
+
+const ogImage = image || `${baseUrl}/og-image.png`
+const ogImageAlt =
+  imageAlt ||
+  (lang === 'en'
+    ? 'Frida — Intelligent real estate CRM platform'
+    : 'Frida — Plataforma CRM inmobiliaria inteligente')
+const altLocale = lang === 'en' ? 'es_CO' : 'en_US'
+const pageSiteName = siteName || 'Frida'
+const bodyClass = noScroll
+  ? 'bg-primary antialiased h-dvh overflow-hidden'
+  : 'bg-primary antialiased'
+const defaultStructuredData = buildSoftwareApplicationSchema({
+  lang,
+  path: canonicalPath || (lang === 'en' ? '/en/' : '/'),
+  description: pageDescription,
+})
+const structuredDataEntries = Array.isArray(structuredData)
+  ? structuredData
+  : structuredData
+    ? [structuredData]
+    : [defaultStructuredData]
+const faviconAssetBase = resolveFaviconAssetBase({
+  isDev: import.meta.env.DEV,
+  netlifyContext: process.env.CONTEXT,
+  netlifyBranch: process.env.BRANCH ?? process.env.HEAD,
+})
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href={`/${faviconAssetBase}.svg`} />
+    <link rel="icon" type="image/x-icon" href={`/${faviconAssetBase}.ico`} sizes="any" />
+    <link rel="icon" type="image/png" href={`/${faviconAssetBase}.png`} sizes="32x32" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- SEO -->
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <meta name="keywords" content={pageKeywords} />
+    <link rel="canonical" href={canonicalUrl} />
+    {robots && <meta name="robots" content={robots} />}
+
+    <!-- Hreflang -->
+    <link rel="alternate" hreflang="es" href={esPath} />
+    <link rel="alternate" hreflang="en" href={enPath} />
+    <link rel="alternate" hreflang="x-default" href={esPath} />
+
+    <!-- OpenGraph -->
+    <meta property="og:type" content={ogType || 'website'} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content={pageSiteName} />
+    <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'es_CO'} />
+    <meta property="og:locale:alternate" content={altLocale} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={pageDescription} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+
+    {
+      extraMetaTags.map(tag =>
+        tag.name ? (
+          <meta name={tag.name} content={tag.content} />
+        ) : (
+          <meta property={tag.property} content={tag.content} />
+        )
+      )
+    }
+
+    <!-- Apple / iMessage -->
+    <meta name="apple-mobile-web-app-title" content="Frida" />
+
+    <meta name="theme-color" content="#10B981" />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..700;1,14..32,400..700&family=Manrope:wght@400..800&family=Cormorant+Garamond:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Structured Data -->
+    {
+      structuredDataEntries.map(schema => (
+        <script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />
+      ))
+    }
+  </head>
+  <body class={bodyClass}>
+    <slot />
+    <script>
+      if (
+        localStorage.theme === 'dark' ||
+        (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)
+      ) {
+        document.documentElement.classList.add('dark-mode')
+      } else {
+        document.documentElement.classList.remove('dark-mode')
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,35 @@
+---
+export const prerender = false
+
+import MarketLayout from '~/layouts/MarketLayout.astro'
+import { LinkTemplate } from '~/components/market/LinkTemplate'
+import { fetchMarketLink } from '~/utils/market-api'
+
+const { id } = Astro.params
+const campaign = id ? await fetchMarketLink(id) : null
+
+if (!campaign) {
+  return new Response('Not Found', { status: 404 })
+}
+
+const propertyCount = campaign.properties?.length ?? 0
+const ogImage = campaign.properties?.[0]?.images?.[0] || undefined
+const description = campaign.description
+  || `Browse ${propertyCount} ${propertyCount === 1 ? 'property' : 'properties'} in ${campaign.name}.`
+---
+
+<MarketLayout
+  title={`${campaign.name} | Frida`}
+  description={description}
+  image={ogImage}
+  canonicalPath={`/market/link/${id}`}
+  jsonLd={{
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: campaign.name,
+    description: description,
+    numberOfItems: propertyCount,
+  }}
+>
+  <LinkTemplate campaign={campaign} client:load />
+</MarketLayout>

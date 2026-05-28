@@ -1,0 +1,35 @@
+---
+export const prerender = false
+
+import MarketLayout from '~/layouts/MarketLayout.astro'
+import { ListTemplate } from '~/components/market/ListTemplate'
+import { fetchMarketList } from '~/utils/market-api'
+
+const { id } = Astro.params
+const propertyList = id ? await fetchMarketList(id) : null
+
+if (!propertyList) {
+  return new Response('Not Found', { status: 404 })
+}
+
+const propertyCount = propertyList.properties?.length ?? 0
+const ogImage = propertyList.properties?.[0]?.images?.[0] || undefined
+const description = propertyList.description
+  || `Browse ${propertyCount} ${propertyCount === 1 ? 'property' : 'properties'} in ${propertyList.name}.`
+---
+
+<MarketLayout
+  title={`${propertyList.name} - Properties | Frida`}
+  description={description}
+  image={ogImage}
+  canonicalPath={`/market/list/${id}`}
+  jsonLd={{
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: propertyList.name,
+    description: description,
+    numberOfItems: propertyCount,
+  }}
+>
+  <ListTemplate propertyList={propertyList} client:load />
+</MarketLayout>

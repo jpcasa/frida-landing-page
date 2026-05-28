@@ -1,0 +1,483 @@
+---
+import { HomeLine, Image03, LayersThree01, ShieldTick, Target04, Users01 } from '@untitledui/icons'
+import EditorialCtaCard from '~/components/editorial/EditorialCtaCard.astro'
+import { buildEditorialHeroArt } from '~/components/editorial/editorial-hero-art'
+import type {
+  EditorialArticleDetail,
+  EditorialArticleSection,
+  EditorialHeroFact,
+  EditorialArticleSummary,
+  EditorialBrandTheme,
+  EditorialLang,
+} from '~/utils/editorial-api'
+
+interface Props {
+  brand: EditorialBrandTheme
+  lang: EditorialLang
+  article: EditorialArticleDetail
+  relatedArticles: EditorialArticleSummary[]
+}
+
+const { brand, article, relatedArticles } = Astro.props
+const publicationHref = brand.publicationHref
+const heroArt = buildEditorialHeroArt(article, brand)
+const heroIconMap = {
+  HomeLine,
+  Image03,
+  LayersThree01,
+  ShieldTick,
+  Target04,
+  Users01,
+}
+const heroStyle = [
+  `--hero-accent:${heroArt.accent}`,
+  `--hero-secondary:${heroArt.secondary}`,
+  `--hero-glow:${heroArt.glow}`,
+  `--hero-veil:${heroArt.veil}`,
+  `--hero-spotlight-x:${heroArt.spotlightX}`,
+  `--hero-spotlight-y:${heroArt.spotlightY}`,
+  `--hero-orbit-x:${heroArt.orbitX}`,
+  `--hero-orbit-y:${heroArt.orbitY}`,
+  `--hero-pattern-rotation:${heroArt.patternRotation}`,
+  `--hero-pattern-opacity:${heroArt.patternOpacity}`,
+  `--hero-texture-opacity:${heroArt.textureOpacity}`,
+].join(';')
+const heroMotifClass = `editorial-hero-art--${heroArt.motif}`
+---
+
+<main data-editorial-article class="mx-auto max-w-[1240px] px-6 py-10 lg:px-8 lg:py-14">
+  <div
+    class="grid gap-12 lg:grid-cols-[minmax(0,42rem)_18rem] lg:justify-center lg:gap-16 xl:grid-cols-[minmax(0,44rem)_18rem]"
+  >
+    <article class="min-w-0">
+      <div class="border-b border-[color:var(--editorial-line)] pb-12">
+        <div
+          class:list={[
+            'editorial-hero-art relative isolate mb-8 overflow-hidden rounded-[2rem] border border-[color:var(--editorial-line)]',
+            heroMotifClass,
+          ]}
+          style={heroStyle}
+        >
+          <div class="editorial-hero-art__wash absolute inset-0" aria-hidden="true"></div>
+          <div class="editorial-hero-art__mesh absolute inset-0" aria-hidden="true"></div>
+          <div class="editorial-hero-art__grain absolute inset-0" aria-hidden="true"></div>
+          <a
+            href={heroArt.accentImage.href}
+            target="_blank"
+            rel="noreferrer"
+            class="editorial-hero-art__photo absolute right-5 bottom-5 z-10 overflow-hidden rounded-[1rem] border border-white/45"
+            aria-label="Open Unsplash photo"
+          >
+            <img
+              src={heroArt.accentImage.src}
+              alt={heroArt.accentImage.alt}
+              loading="lazy"
+              decoding="async"
+              class="h-full w-full object-cover"
+            />
+          </a>
+
+          <div
+            class="relative z-10 flex min-h-[18rem] items-center justify-center px-6 py-8 sm:min-h-[21rem]"
+          >
+            <div class="flex flex-wrap items-center justify-center gap-5 sm:gap-7">
+              {
+                heroArt.icons.map(icon => {
+                  const Icon = heroIconMap[icon.iconKey as keyof typeof heroIconMap]
+
+                  return <Icon className="editorial-hero-art__icon size-8 sm:size-10" />
+                })
+              }
+            </div>
+          </div>
+        </div>
+
+        <a
+          href={publicationHref}
+          class="text-[0.72rem] font-semibold tracking-[0.24em] text-[color:var(--editorial-accent)] uppercase transition hover:text-[#000]"
+        >
+          {article.category}
+        </a>
+        <h1
+          class="editorial-heading mt-4 max-w-5xl text-[clamp(2.75rem,5vw,4.8rem)] leading-[0.94] font-semibold tracking-[-0.03em] [text-wrap:balance] text-[color:var(--editorial-ink)]"
+        >
+          {article.title}
+        </h1>
+        <p
+          class="editorial-body mt-5 max-w-3xl text-base leading-8 [text-wrap:pretty] text-[color:var(--editorial-muted)] sm:text-[1.08rem]"
+        >
+          {article.summary}
+        </p>
+
+        <div
+          class="mt-8 flex flex-wrap items-center gap-3 text-sm text-[color:var(--editorial-muted)]"
+        >
+          <span class="font-medium text-[color:var(--editorial-ink)]">{article.author}</span>
+          <span>{article.authorRole}</span>
+          <span class="text-[color:var(--editorial-line)]">/</span>
+          <time datetime={article.publishedAt}>{article.publishedLabel}</time>
+          <span class="text-[color:var(--editorial-line)]">/</span>
+          <span>{article.readTime}</span>
+        </div>
+
+        <div
+          class="mt-8 overflow-hidden rounded-[2rem] border border-[color:var(--editorial-line)] bg-white"
+        >
+          <div
+            class="grid gap-8 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(248,248,248,0.98))] p-7 sm:p-8 lg:grid-cols-[minmax(0,1fr)_18rem]"
+          >
+            <div>
+              <p
+                class="text-[0.72rem] font-semibold tracking-[0.24em] text-[color:var(--editorial-accent)] uppercase"
+              >
+                {article.heroLabel}
+              </p>
+              <p
+                class="editorial-heading mt-4 max-w-2xl text-[clamp(1.7rem,2.5vw,2.45rem)] leading-[1] font-semibold [text-wrap:balance] text-[color:var(--editorial-ink)]"
+              >
+                {article.heroSummary}
+              </p>
+              <figure class="mt-7 border-l border-[color:var(--editorial-line)] pl-5">
+                <blockquote
+                  class="editorial-heading text-[clamp(1.45rem,1.8vw,1.85rem)] leading-[1.08] font-semibold [text-wrap:balance] text-[color:var(--editorial-ink)]"
+                >
+                  "{article.quote}"
+                </blockquote>
+                <figcaption
+                  class="mt-3 text-sm tracking-[0.18em] text-[color:var(--editorial-muted)] uppercase"
+                >
+                  {article.quoteAttribution}
+                </figcaption>
+              </figure>
+            </div>
+
+            <div class="border-l border-[color:var(--editorial-line)] pl-5 lg:pl-7">
+              <p
+                class="text-[0.72rem] font-semibold tracking-[0.24em] text-[color:var(--editorial-accent)] uppercase"
+              >
+                {article.takeawaysLabel}
+              </p>
+              <ul class="mt-4 space-y-4">
+                {
+                  article.takeaways.map((point: string) => (
+                    <li class="text-sm leading-7 text-[color:var(--editorial-muted)]">{point}</li>
+                  ))
+                }
+              </ul>
+
+              <div class="mt-8 space-y-3 border-t border-[color:var(--editorial-line)] pt-6">
+                {
+                  article.heroFacts.map((fact: EditorialHeroFact) => (
+                    <div class="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-3 text-sm leading-6">
+                      <p class="text-[0.68rem] font-semibold tracking-[0.22em] text-[color:var(--editorial-accent)] uppercase">
+                        {fact.label}
+                      </p>
+                      <p class="[text-wrap:pretty] text-[color:var(--editorial-ink)]">
+                        {fact.value}
+                      </p>
+                    </div>
+                  ))
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="editorial-prose editorial-dropcap prose mt-10 max-w-none md:prose-lg">
+        <p class="lead text-[color:var(--editorial-muted)]">{article.lead}</p>
+
+        {
+          article.sections.map((section: EditorialArticleSection) => (
+            <>
+              <section id={section.id} data-article-section class="scroll-mt-28">
+                <h2>{section.title}</h2>
+                <div set:html={section.html} />
+              </section>
+            </>
+          ))
+        }
+      </div>
+
+      {
+        article.sources.length > 0 && (
+          <div class="mt-12 border-t border-[color:var(--editorial-line)] pt-10">
+            <p class="text-[0.72rem] font-semibold tracking-[0.22em] text-[color:var(--editorial-accent)] uppercase">
+              {article.sourcesLabel}
+            </p>
+            <ul class="mt-5 space-y-3">
+              {article.sources.map(source => (
+                <li>
+                  <a
+                    href={source.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-sm leading-6 text-[color:var(--editorial-ink)] underline decoration-[color:var(--editorial-line)] underline-offset-4 transition hover:decoration-[color:var(--editorial-accent)]"
+                  >
+                    {source.label}
+                  </a>
+                  {source.publisher && (
+                    <p class="mt-1 text-xs tracking-[0.12em] text-[color:var(--editorial-muted)] uppercase">
+                      {source.publisher}
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+
+      <div class="mt-12 border-t border-[color:var(--editorial-line)] pt-10">
+        <EditorialCtaCard cta={article.finalCta} tone="quiet" />
+      </div>
+    </article>
+
+    <aside class="space-y-4 lg:sticky lg:top-28 lg:self-start">
+      <div class="rounded-[1.5rem] border border-[color:var(--editorial-line)] bg-white p-5">
+        <p
+          class="text-[0.72rem] font-semibold tracking-[0.22em] text-[color:var(--editorial-accent)] uppercase"
+        >
+          {article.tocLabel}
+        </p>
+        <nav class="mt-4">
+          <ul class="space-y-3">
+            {
+              article.sections.map((section: EditorialArticleSection) => (
+                <li>
+                  <a
+                    data-toc-link
+                    href={`#${section.id}`}
+                    class="block rounded-lg px-2 py-1 text-sm leading-6 text-[color:var(--editorial-muted)] transition duration-200 ease-out hover:bg-black/3 hover:text-[color:var(--editorial-ink)]"
+                  >
+                    {section.title}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </div>
+
+      <div class="rounded-[1.5rem] border border-[color:var(--editorial-line)] bg-white p-5">
+        <p
+          class="text-[0.72rem] font-semibold tracking-[0.22em] text-[color:var(--editorial-accent)] uppercase"
+        >
+          {article.relatedLabel}
+        </p>
+        <div class="mt-4 space-y-4">
+          {
+            relatedArticles.map(related => (
+              <a
+                href={related.href}
+                class="block rounded-[1.1rem] border border-[color:var(--editorial-line)] bg-[#fafafa] p-4 transition duration-200 ease-out hover:-translate-y-0.5 hover:bg-white"
+              >
+                <p class="text-[0.68rem] font-semibold tracking-[0.22em] text-[color:var(--editorial-accent)] uppercase">
+                  {related.category}
+                </p>
+                <h3 class="editorial-heading mt-2 text-[1.45rem] leading-[1.02] font-semibold [text-wrap:balance] text-[color:var(--editorial-ink)]">
+                  {related.title}
+                </h3>
+                <p class="mt-2 text-sm leading-6 [text-wrap:pretty] text-[color:var(--editorial-muted)]">
+                  {related.excerpt}
+                </p>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+
+      <EditorialCtaCard cta={article.railCta} tone="quiet" compact />
+    </aside>
+  </div>
+</main>
+
+<script>
+  const articleRoot = document.querySelector('[data-editorial-article]')
+  const progressBar = document.querySelector('[data-reading-progress]')
+  const sections = Array.from(document.querySelectorAll('[data-article-section]'))
+  const tocLinks = Array.from(document.querySelectorAll('[data-toc-link]'))
+
+  const updateReadingProgress = () => {
+    if (!(articleRoot instanceof HTMLElement) || !(progressBar instanceof HTMLElement)) return
+
+    const articleRect = articleRoot.getBoundingClientRect()
+    const articleTop = articleRect.top + window.scrollY
+    const articleHeight = articleRoot.offsetHeight - window.innerHeight
+
+    if (articleHeight <= 0) {
+      progressBar.style.width = '0%'
+      return
+    }
+
+    const current = Math.min(Math.max(window.scrollY - articleTop, 0), articleHeight)
+    progressBar.style.width = `${(current / articleHeight) * 100}%`
+  }
+
+  const updateActiveSection = () => {
+    if (!sections.length || !tocLinks.length) return
+
+    const threshold = window.scrollY + 160
+    let activeId = sections[0]?.id ?? ''
+
+    for (const section of sections) {
+      if (!(section instanceof HTMLElement)) continue
+      if (section.offsetTop <= threshold) activeId = section.id
+    }
+
+    for (const link of tocLinks) {
+      if (!(link instanceof HTMLAnchorElement)) continue
+      const isActive = link.getAttribute('href') === `#${activeId}`
+      link.dataset.active = isActive ? 'true' : 'false'
+      link.style.backgroundColor = isActive ? 'rgba(17, 17, 17, 0.06)' : 'transparent'
+      link.style.color = isActive ? 'var(--editorial-ink)' : 'var(--editorial-muted)'
+    }
+  }
+
+  const onScroll = () => {
+    updateReadingProgress()
+    updateActiveSection()
+  }
+
+  onScroll()
+  window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('resize', onScroll)
+</script>
+
+<style is:global>
+  .editorial-hero-art {
+    background:
+      radial-gradient(
+        circle at var(--hero-spotlight-x) var(--hero-spotlight-y),
+        color-mix(in srgb, var(--hero-accent) 28%, transparent),
+        transparent 28%
+      ),
+      radial-gradient(
+        circle at var(--hero-orbit-x) var(--hero-orbit-y),
+        color-mix(in srgb, var(--hero-secondary) 26%, transparent),
+        transparent 26%
+      ),
+      linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--hero-accent) 18%, white),
+        color-mix(in srgb, var(--hero-secondary) 14%, white) 52%,
+        color-mix(in srgb, var(--editorial-accent) 10%, white)
+      );
+  }
+
+  .editorial-hero-art__wash {
+    background:
+      radial-gradient(circle at 18% 24%, var(--hero-glow), transparent 32%),
+      radial-gradient(
+        circle at 78% 28%,
+        color-mix(in srgb, var(--editorial-accent) 14%, transparent),
+        transparent 24%
+      ),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.08), var(--hero-veil));
+  }
+
+  .editorial-hero-art__mesh {
+    opacity: var(--hero-pattern-opacity);
+    background-size:
+      100% 100%,
+      100% 100%,
+      auto;
+    transform: scale(1.08) rotate(var(--hero-pattern-rotation));
+  }
+
+  .editorial-hero-art--beams .editorial-hero-art__mesh {
+    background-image:
+      linear-gradient(
+        115deg,
+        transparent 0,
+        transparent 43%,
+        color-mix(in srgb, var(--hero-accent) 48%, transparent) 43%,
+        color-mix(in srgb, var(--hero-accent) 48%, transparent) 45%,
+        transparent 45%,
+        transparent 100%
+      ),
+      linear-gradient(
+        64deg,
+        transparent 0,
+        transparent 47%,
+        color-mix(in srgb, var(--hero-secondary) 44%, transparent) 47%,
+        color-mix(in srgb, var(--hero-secondary) 44%, transparent) 49%,
+        transparent 49%,
+        transparent 100%
+      );
+  }
+
+  .editorial-hero-art--contour .editorial-hero-art__mesh {
+    background-image:
+      radial-gradient(
+        circle at 50% 50%,
+        transparent 0 34%,
+        color-mix(in srgb, var(--hero-accent) 34%, transparent) 34.5% 35.2%,
+        transparent 35.7% 43%,
+        color-mix(in srgb, var(--hero-secondary) 34%, transparent) 43.5% 44.2%,
+        transparent 44.7% 52%,
+        color-mix(in srgb, var(--hero-accent) 22%, transparent) 52.5% 53.1%,
+        transparent 53.6% 100%
+      ),
+      radial-gradient(
+        circle at 62% 48%,
+        transparent 0 24%,
+        color-mix(in srgb, var(--hero-secondary) 26%, transparent) 24.5% 25.1%,
+        transparent 25.6% 100%
+      );
+  }
+
+  .editorial-hero-art--topography .editorial-hero-art__mesh {
+    background-image:
+      repeating-radial-gradient(
+        circle at 38% 58%,
+        color-mix(in srgb, var(--hero-accent) 26%, transparent) 0 2px,
+        transparent 2px 18px
+      ),
+      repeating-radial-gradient(
+        circle at 68% 36%,
+        color-mix(in srgb, var(--hero-secondary) 24%, transparent) 0 2px,
+        transparent 2px 22px
+      );
+    transform: scale(1.02) rotate(calc(var(--hero-pattern-rotation) * -1));
+  }
+
+  .editorial-hero-art__grain {
+    opacity: var(--hero-texture-opacity);
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(17, 17, 17, 0.55) 1px, transparent 0),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent);
+    background-size:
+      18px 18px,
+      100% 100%;
+    mix-blend-mode: multiply;
+  }
+
+  .editorial-hero-art__photo {
+    height: 5.8rem;
+    width: 4.8rem;
+    box-shadow:
+      0 24px 44px -28px rgba(17, 17, 17, 0.45),
+      0 0 0 1px rgba(255, 255, 255, 0.22) inset;
+    transform: rotate(5deg);
+    opacity: 0.96;
+  }
+
+  .editorial-hero-art__icon {
+    color: color-mix(in srgb, var(--hero-accent) 74%, var(--editorial-ink));
+    filter: drop-shadow(0 10px 24px rgba(17, 17, 17, 0.12));
+  }
+
+  @media (max-width: 640px) {
+    .editorial-hero-art__photo {
+      right: 1rem;
+      bottom: 1rem;
+      height: 4.65rem;
+      width: 3.8rem;
+    }
+
+    .editorial-hero-art__icon {
+      filter: drop-shadow(0 8px 18px rgba(17, 17, 17, 0.1));
+    }
+  }
+</style>

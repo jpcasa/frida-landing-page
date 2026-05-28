@@ -1,0 +1,282 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro'
+import type { EditorialBrandTheme, EditorialLang } from '~/utils/editorial-api'
+import type { JsonLd } from '~/utils/seo'
+
+interface MetaTag {
+  name?: string
+  property?: string
+  content: string
+}
+
+interface Props {
+  brand: EditorialBrandTheme
+  lang: EditorialLang
+  title: string
+  description: string
+  canonicalPath: string
+  alternatePath: string
+  keywords?: string
+  image?: string
+  imageAlt?: string
+  ogType?: string
+  siteName?: string
+  extraMetaTags?: MetaTag[]
+  structuredData?: JsonLd[] | JsonLd
+  showReadingProgress?: boolean
+}
+
+const {
+  brand,
+  lang,
+  title,
+  description,
+  canonicalPath,
+  alternatePath,
+  keywords,
+  image,
+  imageAlt,
+  ogType,
+  siteName,
+  extraMetaTags,
+  structuredData,
+  showReadingProgress = false,
+} = Astro.props
+const publicationHref = brand.publicationHref
+const fridaHref = lang === 'en' ? '/en/' : '/'
+const archiveLabel = lang === 'en' ? 'Archive' : 'Archivo'
+const switchLabel = lang === 'en' ? 'ES' : 'EN'
+const fridaLabel = lang === 'en' ? 'Frida' : 'Frida'
+const themeTokens = brand.themeTokens ?? {}
+const fontPairing = brand.fontPairing ?? {}
+const displayFontStack =
+  fontPairing.displayStack ||
+  (fontPairing.display ? `'${fontPairing.display}', serif` : "'Cormorant Garamond', serif")
+const bodyFontStack =
+  fontPairing.bodyStack ||
+  (fontPairing.body ? `'${fontPairing.body}', sans-serif` : "'Manrope', sans-serif")
+const shellStyle = [
+  `--editorial-ink:${themeTokens.ink ?? '#111111'}`,
+  `--editorial-muted:${themeTokens.muted ?? '#525252'}`,
+  `--editorial-accent:${themeTokens.accent ?? '#111111'}`,
+  `--editorial-line:${themeTokens.line ?? 'rgba(17, 17, 17, 0.12)'}`,
+  `--editorial-surface:${themeTokens.surface ?? '#ffffff'}`,
+  `--editorial-background-from:${themeTokens.backgroundFrom ?? 'rgba(17, 17, 17, 0.03)'}`,
+  `--editorial-background-to:${themeTokens.backgroundTo ?? '#fafafa'}`,
+  `--editorial-radius:${themeTokens.radius ?? '28px'}`,
+  `--editorial-display-font:${displayFontStack}`,
+  `--editorial-body-font:${bodyFontStack}`,
+].join(';')
+---
+
+<BaseLayout
+  lang={lang}
+  title={title}
+  description={description}
+  canonicalPath={canonicalPath}
+  alternatePath={alternatePath}
+  keywords={keywords}
+  image={image}
+  imageAlt={imageAlt}
+  ogType={ogType}
+  siteName={siteName}
+  extraMetaTags={extraMetaTags}
+  structuredData={structuredData}
+>
+  <div class="editorial-shell min-h-screen" style={shellStyle}>
+    <header
+      class="sticky top-0 z-40 border-b border-[color:var(--editorial-line)] bg-[rgba(255,255,255,0.92)] backdrop-blur-xl"
+    >
+      <div class="mx-auto flex max-w-[1240px] items-center justify-between gap-4 px-6 py-4 lg:px-8">
+        <a href={publicationHref} class="flex min-w-0 items-end gap-3">
+          <span
+            class="editorial-wordmark truncate text-[1.7rem] leading-none text-[color:var(--editorial-ink)] sm:text-[2rem]"
+          >
+            {brand.logoWordmark || brand.name}
+          </span>
+          <span
+            class="pb-1 text-[0.72rem] font-semibold tracking-[0.24em] text-[color:var(--editorial-accent)] uppercase"
+          >
+            {brand.signature}
+          </span>
+        </a>
+
+        <nav class="flex items-center gap-2 text-sm sm:gap-4">
+          <a
+            href={publicationHref}
+            class="rounded-full px-3 py-2 font-medium text-[color:var(--editorial-muted)] transition hover:bg-black/3 hover:text-[color:var(--editorial-ink)]"
+          >
+            {archiveLabel}
+          </a>
+          <a
+            href={alternatePath}
+            class="rounded-full border border-[color:var(--editorial-line)] px-3 py-2 font-medium text-[color:var(--editorial-ink)] transition hover:bg-black/3"
+          >
+            {switchLabel}
+          </a>
+          <a
+            href={fridaHref}
+            class="rounded-full border border-transparent px-3 py-2 font-medium text-[color:var(--editorial-muted)] transition hover:border-[color:var(--editorial-line)] hover:bg-black/3 hover:text-[color:var(--editorial-ink)]"
+          >
+            Frida
+          </a>
+        </nav>
+      </div>
+      {
+        showReadingProgress && (
+          <div class="h-px w-full bg-black/5">
+            <div
+              data-reading-progress
+              class="h-full w-0 bg-[color:var(--editorial-accent)] transition-[width] duration-150 ease-out"
+            />
+          </div>
+        )
+      }
+    </header>
+
+    <slot />
+
+    <footer class="border-t border-[color:var(--editorial-line)]">
+      <div
+        class="mx-auto flex max-w-[1240px] flex-col gap-6 px-6 py-10 lg:flex-row lg:items-end lg:justify-between lg:px-8"
+      >
+        <div class="max-w-2xl">
+          <p
+            class="text-[0.72rem] font-semibold tracking-[0.24em] text-[color:var(--editorial-accent)] uppercase"
+          >
+            {brand.name}
+            {brand.signature}
+          </p>
+          <p class="mt-3 text-sm leading-6 text-[color:var(--editorial-muted)]">
+            {brand.description}
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <a
+            href={fridaHref}
+            class="rounded-full bg-[color:var(--editorial-accent)] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#000]"
+          >
+            {fridaLabel}
+          </a>
+        </div>
+      </div>
+    </footer>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  .editorial-shell {
+    background:
+      radial-gradient(circle at top left, var(--editorial-background-from), transparent 28rem),
+      linear-gradient(180deg, var(--editorial-surface) 0%, var(--editorial-background-to) 100%);
+    color: var(--editorial-ink);
+  }
+
+  .editorial-wordmark {
+    font-family: var(--editorial-display-font);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition:
+      letter-spacing 220ms ease,
+      transform 220ms ease,
+      opacity 220ms ease;
+  }
+
+  a:hover > .editorial-wordmark {
+    letter-spacing: 0.12em;
+    transform: translateX(1px);
+  }
+
+  .editorial-body {
+    font-family: var(--editorial-body-font);
+  }
+
+  .editorial-heading {
+    font-family: var(--editorial-display-font);
+  }
+
+  .editorial-prose {
+    --tw-prose-body: var(--editorial-muted);
+    --tw-prose-headings: var(--editorial-ink);
+    --tw-prose-lead: var(--editorial-muted);
+    --tw-prose-links: var(--editorial-ink);
+    --tw-prose-bold: var(--editorial-ink);
+    --tw-prose-counters: var(--editorial-muted);
+    --tw-prose-bullets: rgba(17, 17, 17, 0.35);
+    --tw-prose-hr: var(--editorial-line);
+    --tw-prose-quotes: var(--editorial-ink);
+    --tw-prose-quote-borders: rgba(17, 17, 17, 0.18);
+    --tw-prose-captions: var(--editorial-muted);
+    --tw-prose-code: var(--editorial-ink);
+    --tw-prose-pre-code: var(--editorial-ink);
+    --tw-prose-pre-bg: #f5f5f5;
+    --tw-prose-th-borders: var(--editorial-line);
+    --tw-prose-td-borders: var(--editorial-line);
+    color: var(--editorial-ink);
+    font-family: var(--editorial-body-font);
+  }
+
+  .editorial-prose > section + section {
+    margin-top: 3.5rem;
+  }
+
+  .editorial-prose :where(h1, h2, h3, h4, blockquote) {
+    text-wrap: balance;
+  }
+
+  .editorial-prose :where(p, li, figcaption) {
+    text-wrap: pretty;
+  }
+
+  .editorial-prose :where(h1, h2, h3) {
+    font-family: var(--editorial-display-font);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  .editorial-prose :where(p) {
+    font-size: clamp(1rem, 1vw + 0.82rem, 1.14rem);
+    line-height: 1.95;
+  }
+
+  .editorial-prose :where(h2) {
+    font-size: clamp(1.85rem, 2vw + 1.1rem, 2.6rem);
+    line-height: 1.02;
+  }
+
+  .editorial-prose :where(h3) {
+    font-size: clamp(1.4rem, 1vw + 1.05rem, 1.8rem);
+    line-height: 1.1;
+  }
+
+  .editorial-prose :where(blockquote p) {
+    font-size: clamp(1.45rem, 1.2vw + 1rem, 1.9rem);
+    line-height: 1.18;
+  }
+
+  .editorial-prose ul,
+  .editorial-prose ol {
+    padding-left: 1.1rem;
+  }
+
+  .editorial-prose li + li {
+    margin-top: 0.45rem;
+  }
+
+  .editorial-dropcap > p:first-of-type::first-letter {
+    float: left;
+    margin-right: 0.6rem;
+    font-family: var(--editorial-display-font);
+    font-size: 4.8rem;
+    line-height: 0.9;
+    color: var(--editorial-ink);
+  }
+
+  @media (max-width: 640px) {
+    .editorial-dropcap > p:first-of-type::first-letter {
+      font-size: 3.2rem;
+      margin-right: 0.45rem;
+    }
+  }
+</style>

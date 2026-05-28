@@ -1,0 +1,37 @@
+---
+export const prerender = false
+
+import MarketLayout from '~/layouts/MarketLayout.astro'
+import { AgentTemplate } from '~/components/market/AgentTemplate'
+import { fetchMarketAgent } from '~/utils/market-api'
+
+const { id } = Astro.params
+const agent = id ? await fetchMarketAgent(id) : null
+
+if (!agent) {
+  return new Response('Not Found', { status: 404 })
+}
+
+const fullName = `${agent.firstName || ''} ${agent.lastName || ''}`.trim() || 'Agent'
+const propertyCount = agent.properties?.length ?? 0
+const ogImage = agent.profilePicture || agent.coverPicture || undefined
+---
+
+<MarketLayout
+  title={`${fullName} - Real Estate Agent | Frida`}
+  description={`${fullName} has ${propertyCount} ${propertyCount === 1 ? 'property' : 'properties'} available. Contact them directly through Frida.`}
+  image={ogImage}
+  canonicalPath={`/market/agent/${id}`}
+  ogType="profile"
+  jsonLd={{
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: fullName,
+    jobTitle: 'Real Estate Agent',
+    image: agent.profilePicture || undefined,
+    email: agent.email || undefined,
+    telephone: agent.phone || undefined,
+  }}
+>
+  <AgentTemplate agent={agent} client:load />
+</MarketLayout>

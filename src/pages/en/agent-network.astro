@@ -1,0 +1,63 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro'
+import { getTranslations } from '~/i18n/utils'
+import { FridaHeader } from '~/components/FridaHeader'
+import { NetworkPageHero } from '~/components/sections/network/NetworkPageHero'
+import { NetworkShowcaseSection } from '~/components/sections/network/NetworkShowcaseSection'
+import { NetworkWideMockupSection } from '~/components/sections/network/NetworkWideMockupSection'
+import { NetworkDetailSection } from '~/components/sections/network/NetworkDetailSection'
+import { FeatureMetricsSection } from '~/components/sections/FeatureMetricsSection'
+import { FeaturePageCTA } from '~/components/sections/FeaturePageCTA'
+import { FooterSection } from '~/components/sections/FooterSection'
+import { buildStandardPageStructuredData } from '~/utils/seo'
+
+const t = getTranslations('en')
+const p = t.featurePages.network
+const structuredData = buildStandardPageStructuredData({
+  lang: 'en',
+  path: '/en/agent-network',
+  title: p.meta.title,
+  description: p.meta.description,
+  breadcrumbs: [
+    { name: 'Home', path: '/en/' },
+    { name: p.hero.label, path: '/en/agent-network' },
+  ],
+})
+---
+
+<BaseLayout
+  lang="en"
+  title={p.meta.title}
+  description={p.meta.description}
+  canonicalPath="/en/agent-network"
+  alternatePath="/red-agentes"
+  structuredData={structuredData}
+>
+  <div class="bg-primary">
+    <FridaHeader lang="en" client:load />
+    <NetworkPageHero
+      label={p.hero.label}
+      title={p.hero.title}
+      subtitle={p.hero.subtitle}
+      highlights={p.highlights}
+      client:load
+    />
+    <FeatureMetricsSection metrics={p.metrics} client:visible />
+    <NetworkShowcaseSection items={p.showcase} client:visible />
+    <NetworkWideMockupSection
+      label={p.wideMockup.label}
+      title={p.wideMockup.title}
+      description={p.wideMockup.description}
+      client:visible
+    />
+    <NetworkDetailSection title={p.features.title} items={p.features.items} client:visible />
+    <FeaturePageCTA
+      title={p.cta.title}
+      subtitle={p.cta.subtitle}
+      ctaPrimary={t.cta.cta_primary}
+      ctaSecondary={t.cta.cta_secondary}
+      client:visible
+    />
+    <FooterSection lang="en" client:visible />
+  </div>
+</BaseLayout>

@@ -1,0 +1,48 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro'
+import { getTranslations } from '~/i18n/utils'
+import { FridaHeader } from '~/components/FridaHeader'
+import { PricingPageHero } from '~/components/sections/PricingPageHero'
+import { SectionDivider } from '@/components/shared-assets/section-divider'
+import { FAQSection } from '~/components/sections/FAQSection'
+import { ReviewsSection } from '~/components/sections/ReviewsSection'
+import { PricingCTASection } from '~/components/sections/PricingCTASection'
+import { FooterSection } from '~/components/sections/FooterSection'
+import { buildStandardPageStructuredData } from '~/utils/seo'
+
+const t = getTranslations('es')
+const structuredData = buildStandardPageStructuredData({
+  lang: 'es',
+  path: '/precios',
+  title: t.pricingPage.meta.title,
+  description: t.pricingPage.meta.description,
+  breadcrumbs: [
+    { name: 'Inicio', path: '/' },
+    { name: 'Precios', path: '/precios' },
+  ],
+  faqItems: t.pricingPage.faq.items.map(item => ({
+    question: item.question,
+    answer: item.answer,
+  })),
+})
+---
+
+<BaseLayout
+  lang="es"
+  title={t.pricingPage.meta.title}
+  description={t.pricingPage.meta.description}
+  canonicalPath="/precios"
+  alternatePath="/en/pricing"
+  structuredData={structuredData}
+>
+  <div class="bg-primary">
+    <FridaHeader lang="es" client:load />
+    <PricingPageHero lang="es" client:load />
+    <SectionDivider client:visible />
+    <FAQSection lang="es" client:visible />
+    <SectionDivider client:visible />
+    <ReviewsSection lang="es" client:visible />
+    <PricingCTASection lang="es" client:visible />
+    <FooterSection lang="es" client:visible />
+  </div>
+</BaseLayout>

@@ -1,0 +1,1 @@
+import{j as r}from"./jsx-runtime.D_zvdyIk.js";import{c as a}from"./cx.CNaUz1KG.js";const m=({className:s})=>r.jsx("div",{className:a("bg-primary",s),children:r.jsx("div",{className:"mx-auto max-w-container px-4 md:px-8",children:r.jsx("div",{className:"h-px w-full bg-border-secondary"})})});export{m as SectionDivider};

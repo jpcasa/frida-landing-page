@@ -1,0 +1,43 @@
+---
+export const prerender = false
+
+import EditorialPublicationHome from '~/components/editorial/EditorialPublicationHome.astro'
+import EditorialLayout from '~/layouts/EditorialLayout.astro'
+import { fetchEditorialPublication } from '~/utils/editorial-api'
+import { buildEditorialCollectionStructuredData } from '~/utils/seo'
+
+const publication = Astro.params.publication || ''
+const publicationData = publication ? await fetchEditorialPublication(publication, 'es') : null
+
+if (!publicationData || !publicationData.home) {
+  return new Response('Not Found', { status: 404 })
+}
+
+const { brand, home, articles } = publicationData
+const title = `${brand.name} ${brand.signature} | ${home.title}`
+const description = home.description
+const structuredData = buildEditorialCollectionStructuredData({
+  lang: 'es',
+  path: `/${brand.slug}`,
+  title,
+  description,
+  breadcrumbs: [
+    { name: 'Inicio', path: '/' },
+    { name: brand.name, path: `/${brand.slug}` },
+  ],
+  includeSoftwareApplication: false,
+})
+---
+
+<EditorialLayout
+  brand={brand}
+  lang="es"
+  title={title}
+  description={description}
+  canonicalPath={`/${brand.slug}`}
+  alternatePath={`/en/${brand.slug}`}
+  siteName={`${brand.name} ${brand.signature}`}
+  structuredData={structuredData}
+>
+  <EditorialPublicationHome brand={brand} lang="es" home={home} articles={articles} />
+</EditorialLayout>

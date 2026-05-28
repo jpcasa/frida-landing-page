@@ -1,0 +1,139 @@
+---
+import EditorialCtaCard from '~/components/editorial/EditorialCtaCard.astro'
+import type {
+  EditorialArticleSummary,
+  EditorialBrandTheme,
+  EditorialHomeCopy,
+  EditorialLang,
+} from '~/utils/editorial-api'
+
+interface Props {
+  brand: EditorialBrandTheme
+  lang: EditorialLang
+  home: EditorialHomeCopy
+  articles: EditorialArticleSummary[]
+}
+
+const { brand, lang, home, articles } = Astro.props
+const featuredArticle = articles[0]
+const secondaryArticles = articles.slice(1)
+---
+
+<main class="mx-auto max-w-[1240px] px-6 py-12 lg:px-8 lg:py-16">
+  <section
+    class="grid gap-8 border-b border-[color:var(--editorial-line)] pb-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12"
+  >
+    <div class="max-w-4xl">
+      <p
+        class="text-[0.72rem] font-semibold tracking-[0.26em] text-[color:var(--editorial-accent)] uppercase"
+      >
+        {home.eyebrow}
+      </p>
+      <h1
+        class="editorial-heading mt-4 max-w-4xl text-[clamp(2.9rem,6vw,5rem)] leading-[0.92] font-semibold tracking-[-0.03em] [text-wrap:balance] text-[color:var(--editorial-ink)]"
+      >
+        {home.title}
+      </h1>
+      <p
+        class="editorial-body mt-5 max-w-3xl text-base leading-8 [text-wrap:pretty] text-[color:var(--editorial-muted)] sm:text-[1.05rem]"
+      >
+        {home.description}
+      </p>
+      {
+        featuredArticle && (
+          <a
+            href={featuredArticle.href}
+            class="mt-8 inline-flex rounded-full bg-[color:var(--editorial-accent)] px-5 py-3 text-sm font-semibold text-white transition duration-200 ease-out hover:-translate-y-0.5 hover:bg-[#000]"
+          >
+            {home.featuredLabel}
+          </a>
+        )
+      }
+    </div>
+
+    <div class="border-l border-[color:var(--editorial-line)] pl-6">
+      <p
+        class="text-[0.72rem] font-semibold tracking-[0.24em] text-[color:var(--editorial-accent)] uppercase"
+      >
+        {brand.name}
+        {brand.signature}
+      </p>
+      <h2
+        class="editorial-heading mt-4 text-[1.7rem] leading-none font-semibold [text-wrap:balance] text-[color:var(--editorial-ink)]"
+      >
+        {home.manifestoTitle}
+      </h2>
+      <p class="mt-3 text-sm leading-7 [text-wrap:pretty] text-[color:var(--editorial-muted)]">
+        {home.manifestoBody}
+      </p>
+    </div>
+  </section>
+
+  <section
+    class="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(17rem,0.8fr)] lg:items-start"
+  >
+    {
+      featuredArticle ? (
+        <a
+          href={featuredArticle.href}
+          class="group rounded-[2rem] border border-[color:var(--editorial-line)] bg-white/70 p-7 transition duration-200 ease-out hover:bg-white"
+        >
+          <p class="text-[0.72rem] font-semibold tracking-[0.22em] text-[color:var(--editorial-accent)] uppercase">
+            {featuredArticle.category}
+          </p>
+          <h2 class="editorial-heading mt-4 max-w-3xl text-[clamp(2.1rem,4vw,3.35rem)] leading-[0.95] font-semibold [text-wrap:balance] text-[color:var(--editorial-ink)]">
+            {featuredArticle.title}
+          </h2>
+          <p class="mt-4 max-w-2xl text-base leading-7 [text-wrap:pretty] text-[color:var(--editorial-muted)]">
+            {featuredArticle.summary}
+          </p>
+          <p class="mt-6 max-w-2xl text-sm leading-7 [text-wrap:pretty] text-[color:var(--editorial-ink)]">
+            {featuredArticle.excerpt}
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center gap-3 text-sm text-[color:var(--editorial-muted)]">
+            <span>{featuredArticle.publishedLabel}</span>
+            <span class="text-[color:var(--editorial-line)]">/</span>
+            <span>{featuredArticle.readTime}</span>
+          </div>
+        </a>
+      ) : (
+        <div class="rounded-[2rem] border border-dashed border-[color:var(--editorial-line)] bg-white/40 p-7">
+          <p class="text-sm text-[color:var(--editorial-muted)]">
+            {lang === 'en'
+              ? 'This publication is ready, but it does not have published articles yet.'
+              : 'Esta publicación está lista, pero todavía no tiene artículos publicados.'}
+          </p>
+        </div>
+      )
+    }
+
+    <div class="space-y-4">
+      {
+        secondaryArticles.map(article => (
+          <a
+            href={article.href}
+            class="group block border-b border-[color:var(--editorial-line)] pb-4 transition duration-200 ease-out last:border-b-0 hover:border-[color:rgba(17,17,17,0.28)]"
+          >
+            <p class="text-[0.72rem] font-semibold tracking-[0.22em] text-[color:var(--editorial-accent)] uppercase">
+              {article.category}
+            </p>
+            <h3 class="editorial-heading mt-3 text-[1.65rem] leading-[1] font-semibold [text-wrap:balance] text-[color:var(--editorial-ink)]">
+              {article.title}
+            </h3>
+            <p class="mt-3 text-sm leading-7 [text-wrap:pretty] text-[color:var(--editorial-muted)]">
+              {article.excerpt}
+            </p>
+            <p class="mt-4 text-xs font-medium tracking-[0.18em] text-[color:var(--editorial-muted)] uppercase">
+              {article.publishedLabel} / {article.readTime}
+            </p>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="mt-12">
+    <EditorialCtaCard cta={home.cta} tone="quiet" compact />
+  </section>
+</main>

@@ -1,0 +1,77 @@
+---
+import type { EditorialCta } from '~/content/editorial'
+
+interface Props {
+  cta: EditorialCta
+  tone?: 'light' | 'dark' | 'quiet'
+  compact?: boolean
+}
+
+const { cta, tone = 'light', compact = false } = Astro.props
+const isDark = tone === 'dark'
+const isQuiet = tone === 'quiet'
+---
+
+<div
+  class:list={[
+    'rounded-[2rem] border',
+    compact ? 'p-5 sm:p-6' : 'p-6 sm:p-7',
+    isDark
+      ? 'border-white/10 bg-[#163326] text-[#f7f3ea]'
+      : isQuiet
+        ? 'border-[color:var(--editorial-line)] bg-transparent text-[color:var(--editorial-ink)]'
+        : 'border-[color:var(--editorial-line)] bg-white/80 text-[color:var(--editorial-ink)]',
+  ]}
+>
+  <p
+    class:list={[
+      'text-[0.7rem] font-semibold tracking-[0.24em] uppercase',
+      isDark ? 'text-[#b7d3c0]' : 'text-[color:var(--editorial-accent)]',
+    ]}
+  >
+    {cta.eyebrow}
+  </p>
+  <h3
+    class:list={[
+      'editorial-heading mt-3 leading-none font-semibold',
+      compact ? 'text-[clamp(1.35rem,2vw,1.95rem)]' : 'text-[clamp(1.55rem,3vw,2.4rem)]',
+    ]}
+  >
+    {cta.title}
+  </h3>
+  <p
+    class:list={[
+      'mt-3 max-w-2xl leading-6',
+      compact ? 'text-sm' : 'text-sm sm:text-[0.98rem]',
+      isDark ? 'text-[#d7e5da]' : 'text-[color:var(--editorial-muted)]',
+    ]}
+  >
+    {cta.body}
+  </p>
+  <div class="mt-5 flex flex-wrap items-center gap-3">
+    <a
+      href={cta.primaryHref}
+      class:list={[
+        'rounded-full px-4 py-2 text-sm font-semibold transition duration-200 ease-out',
+        isDark
+          ? 'bg-[#f4ede2] text-[#183528] hover:bg-white'
+          : isQuiet
+            ? 'bg-[color:var(--editorial-accent)] text-white hover:-translate-y-0.5 hover:bg-[#000]'
+            : 'bg-[color:var(--editorial-accent)] text-white hover:-translate-y-0.5 hover:bg-[#000]',
+      ]}
+    >
+      {cta.primaryLabel}
+    </a>
+    <a
+      href={cta.secondaryHref}
+      class:list={[
+        'rounded-full border px-4 py-2 text-sm font-semibold transition duration-200 ease-out',
+        isDark
+          ? 'border-white/15 text-[#f4ede2] hover:border-white/30 hover:bg-white/5'
+          : 'border-[color:var(--editorial-line)] text-[color:var(--editorial-ink)] hover:bg-[#f2eee6]',
+      ]}
+    >
+      {cta.secondaryLabel}
+    </a>
+  </div>
+</div>

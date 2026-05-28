@@ -1,0 +1,65 @@
+---
+export const prerender = false
+
+import MarketLayout from '~/layouts/MarketLayout.astro'
+import { PropertyTemplate } from '~/components/market/PropertyTemplate'
+import { fetchMarketProperty } from '~/utils/market-api'
+
+const { id } = Astro.params
+const property = id ? await fetchMarketProperty(id) : null
+
+if (!property) {
+  return new Response('Not Found', { status: 404 })
+}
+
+const propertyName = property.name || property.slug || 'Property'
+const fullAddress = [property.address, property.city].filter(Boolean).join(', ')
+const ogImage = property.images?.[0] || undefined
+
+const formatPrice = (price: string | number | null | undefined, currency?: string | null) => {
+  if (!price) return ''
+  const numPrice = typeof price === 'string' ? parseFloat(price) : price
+  if (isNaN(numPrice)) return ''
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: currency || 'USD',
+    maximumFractionDigits: 0,
+  }).format(numPrice)
+}
+
+const priceStr = formatPrice(property.price, property.currency)
+const statsStr = [
+  property.beds ? `${property.beds} beds` : null,
+  property.baths ? `${property.baths} baths` : null,
+  property.area ? `${property.area}m²` : null,
+].filter(Boolean).join(', ')
+
+const descParts = [statsStr, fullAddress, priceStr].filter(Boolean)
+const description = descParts.length > 0
+  ? descParts.join(' - ')
+  : `View details for ${propertyName} on Frida.`
+---
+
+<MarketLayout
+  title={`${propertyName}${fullAddress ? ` - ${fullAddress}` : ''} | Frida`}
+  description={description}
+  image={ogImage}
+  canonicalPath={`/market/property/${id}`}
+  jsonLd={{
+    '@context': 'https://schema.org',
+    '@type': 'RealEstateListing',
+    name: propertyName,
+    description: property.description || description,
+    image: ogImage || undefined,
+    address: fullAddress || undefined,
+    ...(property.price ? {
+      offers: {
+        '@type': 'Offer',
+        price: typeof property.price === 'string' ? parseFloat(property.price) : property.price,
+        priceCurrency: property.currency || 'USD',
+      },
+    } : {}),
+  }}
+>
+  <PropertyTemplate property={property} client:load />
+</MarketLayout>

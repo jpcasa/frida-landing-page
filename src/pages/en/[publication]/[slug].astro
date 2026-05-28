@@ -1,0 +1,73 @@
+---
+export const prerender = false
+
+import EditorialArticleTemplate from '~/components/editorial/EditorialArticleTemplate.astro'
+import EditorialLayout from '~/layouts/EditorialLayout.astro'
+import { fetchEditorialArticle } from '~/utils/editorial-api'
+import { buildEditorialArticleStructuredData } from '~/utils/seo'
+
+const publication = Astro.params.publication || ''
+const slug = Astro.params.slug || ''
+const articleData =
+  publication && slug ? await fetchEditorialArticle(publication, slug, 'en') : null
+
+if (!articleData) {
+  return new Response('Not Found', { status: 404 })
+}
+
+const { brand, article, relatedArticles } = articleData
+const title = article.seoTitle || `${article.title} | ${brand.name} ${brand.signature}`
+const description = article.seoDescription || article.summary
+const canonicalPath = `/en/${brand.slug}/${article.slug}`
+const alternatePath = `/${brand.slug}/${article.slug}`
+const structuredData = buildEditorialArticleStructuredData({
+  lang: 'en',
+  path: canonicalPath,
+  title: article.title,
+  description,
+  image: article.image,
+  authorName: article.author,
+  authorRole: article.authorRole,
+  datePublished: article.publishedAt,
+  dateModified: article.updatedAt,
+  section: article.category,
+  keywords: article.categories.map(category => category.label),
+  publisherName: brand.name,
+  publisherUrl: brand.publicationHref,
+  sources: article.sources,
+})
+const extraMetaTags = [
+  { name: 'author', content: article.author },
+  { property: 'article:published_time', content: article.publishedAt },
+  { property: 'article:modified_time', content: article.updatedAt },
+  { property: 'article:section', content: article.category },
+  ...article.categories.map(category => ({
+    property: 'article:tag',
+    content: category.label,
+  })),
+]
+---
+
+<EditorialLayout
+  brand={brand}
+  lang="en"
+  title={title}
+  description={description}
+  canonicalPath={canonicalPath}
+  alternatePath={alternatePath}
+  keywords={article.categories.map(category => category.label).join(', ')}
+  image={article.image}
+  imageAlt={article.title}
+  ogType="article"
+  siteName={`${brand.name} ${brand.signature}`}
+  extraMetaTags={extraMetaTags}
+  structuredData={structuredData}
+  showReadingProgress
+>
+  <EditorialArticleTemplate
+    brand={brand}
+    lang="en"
+    article={article}
+    relatedArticles={relatedArticles}
+  />
+</EditorialLayout>

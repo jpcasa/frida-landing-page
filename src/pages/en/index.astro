@@ -1,0 +1,51 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro'
+import { FridaHeader } from '~/components/FridaHeader'
+import { HeroSection } from '~/components/sections/HeroSection'
+import { SocialProofSection } from '~/components/sections/SocialProofSection'
+import { FeaturesOverview } from '~/components/sections/FeaturesOverview'
+import { FeatureProperties } from '~/components/sections/FeatureProperties'
+import { FeatureMarketing } from '~/components/sections/FeatureMarketing'
+import { FeatureAnalytics } from '~/components/sections/FeatureAnalytics'
+import { FeatureNetwork } from '~/components/sections/FeatureNetwork'
+import { TestimonialsSection } from '~/components/sections/TestimonialsSection'
+import { PricingSection } from '~/components/sections/PricingSection'
+import { CTASection } from '~/components/sections/CTASection'
+import { FooterSection } from '~/components/sections/FooterSection'
+import { getTranslations } from '~/i18n/utils'
+import { buildHomePageStructuredData } from '~/utils/seo'
+
+const t = getTranslations('en')
+const title = t.meta.title
+const description = t.meta.description
+const structuredData = buildHomePageStructuredData({
+  lang: 'en',
+  path: '/en/',
+  title,
+  description,
+})
+---
+
+<BaseLayout
+  lang="en"
+  title={title}
+  description={description}
+  canonicalPath="/en/"
+  alternatePath="/"
+  structuredData={structuredData}
+>
+  <div class="bg-primary">
+    <FridaHeader lang="en" client:load />
+    <HeroSection lang="en" client:load />
+    <SocialProofSection lang="en" client:visible />
+    <FeaturesOverview lang="en" client:visible />
+    <FeatureProperties lang="en" client:visible />
+    <FeatureMarketing lang="en" client:visible />
+    <FeatureAnalytics lang="en" client:visible />
+    <FeatureNetwork lang="en" client:visible />
+    <TestimonialsSection lang="en" client:visible />
+    <PricingSection lang="en" client:visible />
+    <CTASection lang="en" client:visible />
+    <FooterSection lang="en" client:visible />
+  </div>
+</BaseLayout>

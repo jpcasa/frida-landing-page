@@ -1,0 +1,63 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro'
+import { getTranslations } from '~/i18n/utils'
+import { FridaHeader } from '~/components/FridaHeader'
+import { MarketingPageHero } from '~/components/sections/marketing/MarketingPageHero'
+import { MarketingShowcaseSection } from '~/components/sections/marketing/MarketingShowcaseSection'
+import { MarketingWideMockupSection } from '~/components/sections/marketing/MarketingWideMockupSection'
+import { MarketingDetailSection } from '~/components/sections/marketing/MarketingDetailSection'
+import { FeatureMetricsSection } from '~/components/sections/FeatureMetricsSection'
+import { FeaturePageCTA } from '~/components/sections/FeaturePageCTA'
+import { FooterSection } from '~/components/sections/FooterSection'
+import { buildStandardPageStructuredData } from '~/utils/seo'
+
+const t = getTranslations('es')
+const p = t.featurePages.marketing
+const structuredData = buildStandardPageStructuredData({
+  lang: 'es',
+  path: '/marketing',
+  title: p.meta.title,
+  description: p.meta.description,
+  breadcrumbs: [
+    { name: 'Inicio', path: '/' },
+    { name: p.hero.label, path: '/marketing' },
+  ],
+})
+---
+
+<BaseLayout
+  lang="es"
+  title={p.meta.title}
+  description={p.meta.description}
+  canonicalPath="/marketing"
+  alternatePath="/en/marketing"
+  structuredData={structuredData}
+>
+  <div class="bg-primary">
+    <FridaHeader lang="es" client:load />
+    <MarketingPageHero
+      label={p.hero.label}
+      title={p.hero.title}
+      subtitle={p.hero.subtitle}
+      highlights={p.highlights}
+      client:load
+    />
+    <FeatureMetricsSection metrics={p.metrics} client:visible />
+    <MarketingShowcaseSection items={p.showcase} client:visible />
+    <MarketingWideMockupSection
+      label={p.wideMockup.label}
+      title={p.wideMockup.title}
+      description={p.wideMockup.description}
+      client:visible
+    />
+    <MarketingDetailSection title={p.features.title} items={p.features.items} client:visible />
+    <FeaturePageCTA
+      title={p.cta.title}
+      subtitle={p.cta.subtitle}
+      ctaPrimary={t.cta.cta_primary}
+      ctaSecondary={t.cta.cta_secondary}
+      client:visible
+    />
+    <FooterSection lang="es" client:visible />
+  </div>
+</BaseLayout>

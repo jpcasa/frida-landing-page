@@ -1,0 +1,56 @@
+---
+import { getLandingSlugs, getLocalizedLanding } from '~/content/funnel-landings'
+import { SingleScreenLeadLanding } from '~/components/landing/SingleScreenLeadLanding'
+import BaseLayout from '~/layouts/BaseLayout.astro'
+import { getConvexHttpBaseUrl } from '~/utils/convex-http'
+import { buildStandardPageStructuredData } from '~/utils/seo'
+
+export const getStaticPaths = () =>
+  getLandingSlugs().map(slug => ({
+    params: { slug },
+  }))
+
+const slug = Astro.params.slug || ''
+const landing = getLocalizedLanding(slug, 'es')
+
+if (!landing) {
+  throw new Error(`Unknown landing slug: ${slug}`)
+}
+
+const convexBaseUrl = getConvexHttpBaseUrl()
+
+const submitEndpoint = convexBaseUrl ? `${convexBaseUrl}/api/landing-leads` : '/api/landing-leads'
+const runtimeConfigEndpoint = convexBaseUrl
+  ? `${convexBaseUrl}/api/marketing/runtime-config`
+  : '/api/marketing/runtime-config'
+const title = `${landing.title} | Frida`
+const description = landing.subtitle
+const structuredData = buildStandardPageStructuredData({
+  lang: 'es',
+  path: `/l/${landing.slug}`,
+  title,
+  description,
+  breadcrumbs: [
+    { name: 'Inicio', path: '/' },
+    { name: landing.title, path: `/l/${landing.slug}` },
+  ],
+})
+---
+
+<BaseLayout
+  lang="es"
+  title={title}
+  description={description}
+  canonicalPath={`/l/${landing.slug}`}
+  alternatePath={`/en/l/${landing.slug}`}
+  structuredData={structuredData}
+  noScroll
+>
+  <SingleScreenLeadLanding
+    lang="es"
+    landing={landing}
+    submitEndpoint={submitEndpoint}
+    runtimeConfigEndpoint={runtimeConfigEndpoint}
+    client:load
+  />
+</BaseLayout>

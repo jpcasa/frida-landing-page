@@ -1,0 +1,51 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro'
+import { FridaHeader } from '~/components/FridaHeader'
+import { HeroSection } from '~/components/sections/HeroSection'
+import { SocialProofSection } from '~/components/sections/SocialProofSection'
+import { FeaturesOverview } from '~/components/sections/FeaturesOverview'
+import { FeatureProperties } from '~/components/sections/FeatureProperties'
+import { FeatureMarketing } from '~/components/sections/FeatureMarketing'
+import { FeatureAnalytics } from '~/components/sections/FeatureAnalytics'
+import { FeatureNetwork } from '~/components/sections/FeatureNetwork'
+import { TestimonialsSection } from '~/components/sections/TestimonialsSection'
+import { PricingSection } from '~/components/sections/PricingSection'
+import { CTASection } from '~/components/sections/CTASection'
+import { FooterSection } from '~/components/sections/FooterSection'
+import { getTranslations } from '~/i18n/utils'
+import { buildHomePageStructuredData } from '~/utils/seo'
+
+const t = getTranslations('es')
+const title = t.meta.title
+const description = t.meta.description
+const structuredData = buildHomePageStructuredData({
+  lang: 'es',
+  path: '/',
+  title,
+  description,
+})
+---
+
+<BaseLayout
+  lang="es"
+  title={title}
+  description={description}
+  canonicalPath="/"
+  alternatePath="/en/"
+  structuredData={structuredData}
+>
+  <div class="bg-primary">
+    <FridaHeader lang="es" client:load />
+    <HeroSection lang="es" client:load />
+    <SocialProofSection lang="es" client:visible />
+    <FeaturesOverview lang="es" client:visible />
+    <FeatureProperties lang="es" client:visible />
+    <FeatureMarketing lang="es" client:visible />
+    <FeatureAnalytics lang="es" client:visible />
+    <FeatureNetwork lang="es" client:visible />
+    <TestimonialsSection lang="es" client:visible />
+    <PricingSection lang="es" client:visible />
+    <CTASection lang="es" client:visible />
+    <FooterSection lang="es" client:visible />
+  </div>
+</BaseLayout>

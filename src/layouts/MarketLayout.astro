@@ -1,0 +1,90 @@
+---
+import '~/styles/globals.css'
+import { resolveFaviconAssetBase } from '../../../scripts/favicon-env.mjs'
+
+interface Props {
+  title: string
+  description: string
+  image?: string
+  imageAlt?: string
+  canonicalPath: string
+  ogType?: string
+  jsonLd?: Record<string, unknown>
+}
+
+const { title, description, image, imageAlt, canonicalPath, ogType, jsonLd } = Astro.props
+
+const baseUrl = 'https://fridapp.com'
+const canonicalUrl = `${baseUrl}${canonicalPath}`
+const ogImage = image || `${baseUrl}/og-image.png`
+const ogImageAlt = imageAlt || title
+const faviconAssetBase = resolveFaviconAssetBase({
+  isDev: import.meta.env.DEV,
+  netlifyContext: process.env.CONTEXT,
+  netlifyBranch: process.env.BRANCH ?? process.env.HEAD,
+})
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href={`/${faviconAssetBase}.svg`} />
+    <link rel="icon" type="image/x-icon" href={`/${faviconAssetBase}.ico`} sizes="any" />
+    <link rel="icon" type="image/png" href={`/${faviconAssetBase}.png`} sizes="32x32" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- SEO -->
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <!-- OpenGraph -->
+    <meta property="og:type" content={ogType || 'website'} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content="Frida" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+
+    <!-- Apple / iMessage -->
+    <meta name="apple-mobile-web-app-title" content="Frida" />
+
+    <meta name="theme-color" content="#10B981" />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..700;1,14..32,400..700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Structured Data -->
+    {jsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />}
+  </head>
+  <body class="bg-primary antialiased">
+    <slot />
+    <script>
+      if (
+        localStorage.theme === 'dark' ||
+        (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)
+      ) {
+        document.documentElement.classList.add('dark-mode')
+      } else {
+        document.documentElement.classList.remove('dark-mode')
+      }
+    </script>
+  </body>
+</html>
